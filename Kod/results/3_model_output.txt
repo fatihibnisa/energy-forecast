@@ -1,0 +1,48 @@
+﻿train (21496, 57), validation (4221, 57), test (6447, 57)
+Gradiyent bustingi o'qitilmoqda...
+  h=1: LightGBM {'iters': 140, 'sec': 2.5}, XGBoost {'iters': 91, 'sec': 4.9}
+  h=24: LightGBM {'iters': 201, 'sec': 3.0}, XGBoost {'iters': 112, 'sec': 5.1}
+  h=168: LightGBM {'iters': 140, 'sec': 2.4}, XGBoost {'iters': 80, 'sec': 4.8}
+LSTM va GRU o'qitilmoqda...
+  LSTM epoch 1: train 0.9061  val 0.6025
+  LSTM epoch 2: train 0.7311  val 0.4885
+  LSTM epoch 3: train 0.6276  val 0.4350
+  LSTM epoch 4: train 0.5864  val 0.4153
+  LSTM epoch 5: train 0.5671  val 0.4040
+  LSTM epoch 6: train 0.5556  val 0.3953
+  LSTM epoch 7: train 0.5479  val 0.3935
+  LSTM epoch 8: train 0.5392  val 0.3945
+  LSTM epoch 9: train 0.5343  val 0.3934
+  LSTM epoch 10: train 0.5287  val 0.3904
+  LSTM epoch 11: train 0.5253  val 0.3906
+  LSTM epoch 12: train 0.5215  val 0.3883
+  GRU epoch 1: train 0.8268  val 0.5464
+  GRU epoch 2: train 0.6775  val 0.4630
+  GRU epoch 3: train 0.6177  val 0.4330
+  GRU epoch 4: train 0.5883  val 0.4172
+  GRU epoch 5: train 0.5729  val 0.4131
+  GRU epoch 6: train 0.5641  val 0.4108
+  GRU epoch 7: train 0.5582  val 0.4029
+  GRU epoch 8: train 0.5541  val 0.4086
+  GRU epoch 9: train 0.5502  val 0.4037
+         model  gorizont    MAE   RMSE    MAPE
+      LightGBM         1 0.3429 0.4895 43.6665
+       XGBoost         1 0.3469 0.4932 44.5657
+          LSTM         1 0.3630 0.5110 44.2284
+           GRU         1 0.3842 0.5246 51.3004
+         Naive         1 0.4078 0.6177 45.2086
+Mavsumiy naive         1 0.5826 0.8370 75.9592
+      LightGBM        24 0.4540 0.6089 64.8297
+       XGBoost        24 0.4561 0.6121 64.9749
+          LSTM        24 0.4573 0.6167 64.3758
+           GRU        24 0.4672 0.6310 64.6485
+         Naive        24 0.5612 0.8270 69.3901
+Mavsumiy naive        24 0.5838 0.8405 76.2023
+      LightGBM       168 0.4498 0.6089 63.6525
+       XGBoost       168 0.4552 0.6142 65.2369
+          LSTM       168 0.4646 0.6301 68.2188
+           GRU       168 0.4715 0.6346 68.4249
+         Naive       168 0.5732 0.8281 76.3568
+Mavsumiy naive       168 0.5732 0.8281 76.3568
+Cho'qqi ogohlantirishi: {'model': 'LightGBM', 'peak_kw': 2.442, 'alarm_kw': 1.84, 'peaks_in_test': 404, 'alarms': 521, 'precision': 0.326, 'recall': 0.421, 'f1': 0.368}
+Tayyor.

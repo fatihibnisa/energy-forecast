@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EnergoPrognoz — elektr iste'moli monitoringi</title>
+<style>
+  :root { --bg:#08111c; --side:#0b1724; --card:#101f30; --card2:#13263b; --line:#1d3350; --ink:#e7eef7; --muted:#7f95ad;
+          --track:#172b42; --hover:rgba(58,134,255,.08); --blue:#3a86ff; --cyan:#00c2e0; --amber:#ffb703; --red:#ff4d6d; --green:#2ec4b6; }
+  * { box-sizing:border-box; }
+  html, body { height:100%; }
+  body { margin:0; font:14px "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  .app { display:grid; grid-template-columns:220px 1fr; height:100vh; }
+  aside { background:var(--side); border-right:1px solid var(--line); padding:20px 12px; display:flex; flex-direction:column; }
+  .brand { display:flex; gap:10px; align-items:center; padding:0 6px 22px; }
+  .logo { width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--amber),#fb8500); display:grid; place-items:center; font-size:1.2rem; flex:none; }
+  .brand b { display:block; font-size:1.05rem; } .brand small { color:var(--muted); font-size:.72rem; }
+  .menu a { display:flex; gap:11px; align-items:center; padding:10px 12px; border-radius:9px; color:var(--muted); font-weight:600; margin-bottom:3px; cursor:pointer; border-left:3px solid transparent; }
+  .menu a:hover { background:var(--card); color:var(--ink); }
+  .menu a.on { background:var(--card2); color:#fff; border-left-color:var(--amber); }
+  .menu svg { width:18px; height:18px; flex:none; }
+  .status { margin-top:auto; background:var(--card); border:1px solid var(--line); border-radius:11px; padding:11px; font-size:.75rem; color:var(--muted); line-height:1.6; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-right:6px; box-shadow:0 0 8px var(--green); }
+  main { padding:16px 22px; overflow:auto; display:flex; flex-direction:column; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+  .top h1 { margin:0; font-size:1.3rem; } .top p { margin:2px 0 0; color:var(--muted); font-size:.84rem; }
+  .chip { border:1px solid var(--line); background:var(--card); padding:6px 13px; border-radius:999px; font-size:.8rem; color:var(--muted); } .chip b { color:var(--amber); }
+  .page { display:none; } .page.on { display:flex; flex-direction:column; flex:1; min-height:0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; min-height:0; min-width:0; }
+  .card h3 { margin:0; font-size:.95rem; } .sub { color:var(--muted); font-size:.77rem; margin:2px 0 8px; }
+  .head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+  .chart { position:relative; flex:1; min-height:150px; }
+  .chart canvas { position:absolute; inset:0; }
+  .tip { position:absolute; pointer-events:none; opacity:0; background:#020812; border:1px solid var(--line); color:var(--ink); padding:8px 10px; border-radius:9px; font-size:.78rem; line-height:1.5; box-shadow:0 8px 20px rgba(0,0,0,.4); transition:opacity .12s; white-space:nowrap; z-index:5; }
+  .tip .tt { font-weight:700; margin-bottom:2px; color:var(--amber); } .tip .tn { color:var(--muted); margin-top:3px; white-space:normal; max-width:230px; }
+  .tip i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; }
+
+  .dash { display:grid; grid-template-columns:2fr 1fr; grid-template-rows:auto 1.35fr 1fr; gap:12px; flex:1; min-height:560px; }
+  .kpis { grid-column:1 / -1; display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 15px; position:relative; overflow:hidden; cursor:pointer; transition:border-color .15s, transform .15s; }
+  .kpi:hover { border-color:var(--accent,var(--blue)); transform:translateY(-2px); }
+  .kpi::after { content:""; position:absolute; right:-18px; top:-18px; width:70px; height:70px; border-radius:50%; background:var(--accent,var(--blue)); opacity:.13; }
+  .kpi span { color:var(--muted); font-size:.77rem; display:block; } .kpi b { font-size:1.4rem; display:block; margin:4px 0 1px; color:var(--accent,var(--blue)); } .kpi small { color:var(--muted); font-size:.74rem; }
+
+  .ctrl { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .seg { display:flex; background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:3px; }
+  .seg button { background:none; border:0; color:var(--muted); padding:5px 11px; border-radius:7px; font-weight:700; cursor:pointer; font-size:.82rem; }
+  .seg button.on { background:var(--blue); color:#fff; }
+  .nav { background:var(--bg); border:1px solid var(--line); color:var(--ink); border-radius:8px; width:30px; height:30px; cursor:pointer; font-size:.9rem; }
+  .nav:hover { border-color:var(--blue); }
+  input, select { background:var(--bg); color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 9px; font-size:.85rem; color-scheme:dark; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; margin-top:8px; font-size:.8rem; color:var(--muted); }
+  .legend label { display:flex; align-items:center; gap:6px; cursor:pointer; color:var(--ink); }
+  .legend i { display:inline-block; width:14px; height:4px; border-radius:2px; }
+  .alist { overflow:auto; flex:1; min-height:0; }
+  .arow { display:flex; justify-content:space-between; align-items:center; padding:7px 4px; border-bottom:1px solid var(--line); font-size:.84rem; }
+  .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:700; }
+  .t-red { background:rgba(255,77,109,.15); color:var(--red); } .t-amber { background:rgba(255,183,3,.15); color:var(--amber); }
+  .mini { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px; }
+  .mini div { background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:7px 9px; } .mini b { display:block; font-size:1.1rem; } .mini span { font-size:.7rem; color:var(--muted); }
+
+  .full { display:grid; grid-template-rows:auto 1fr auto; gap:12px; flex:1; min-height:520px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; flex:1; min-height:0; }
+  .row4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  table { width:100%; border-collapse:collapse; font-size:.86rem; }
+  th { text-align:left; color:var(--muted); font-weight:600; font-size:.72rem; text-transform:uppercase; padding:8px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--card); }
+  td { padding:8px; border-bottom:1px solid var(--line); } tbody tr:hover { background:var(--hover); }
+  tr.best td { color:var(--amber); font-weight:700; }
+  .help { border:1px solid var(--line); border-left:3px solid var(--cyan); background:var(--card); padding:9px 13px; border-radius:10px; font-size:.84rem; color:var(--muted); margin-bottom:12px; } .help b { color:var(--ink); }
+  .info p { color:var(--muted); line-height:1.55; margin:5px 0; font-size:.88rem; } .info b { color:var(--ink); }
+  .live { background:var(--red); color:#fff; font-size:.6rem; font-weight:800; padding:2px 6px; border-radius:6px; margin-left:auto; animation:blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity:.45; } }
+  .live-grid { display:grid; grid-template-columns:2fr 1fr; grid-template-rows:auto minmax(330px,1.6fr) minmax(150px,1fr); gap:12px; flex:1; min-height:620px; }
+  .live-grid .kpis { grid-column:1 / -1; }
+  .wide2 { grid-column:1 / -1; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:18px 12px; text-align:center; color:var(--muted); cursor:pointer; margin-bottom:10px; font-size:.84rem; transition:.15s; }
+  .drop b { color:var(--ink); } .drop:hover, .drop.over { border-color:var(--blue); background:var(--hover); }
+  .btn { background:linear-gradient(90deg,var(--amber),#fb8500); color:#111; border:0; border-radius:9px; padding:10px 14px; font-weight:800; cursor:pointer; font-size:.86rem; }
+  .btn:hover { filter:brightness(1.08); }
+  .side-card { overflow:auto; }
+  .drop { padding:12px 10px !important; }
+  .btn.wide { width:100%; margin-bottom:8px; } .btn.ghost { background:var(--card2); color:var(--ink); border:1px solid var(--line); }
+  .btn:disabled { opacity:.5; cursor:wait; }
+  .folder { font-size:.78rem; color:var(--muted); background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:8px 10px; margin:4px 0 10px; }
+  .folder code { color:var(--cyan); }
+  .state { font-size:.8rem; color:var(--muted); line-height:1.7; margin-bottom:10px; } .state b { color:var(--ink); }
+  .ok { color:var(--green); font-weight:700; } .bad { color:var(--red); font-weight:700; }
+  .toast { position:fixed; right:22px; bottom:22px; background:var(--card2); border:1px solid var(--green); color:var(--ink); padding:12px 16px; border-radius:11px; box-shadow:0 10px 30px rgba(0,0,0,.5); opacity:0; transform:translateY(10px); transition:.25s; z-index:20; max-width:380px; font-size:.86rem; }
+  .toast.show { opacity:1; transform:none; }
+  @media (max-width:1100px) { .app { grid-template-columns:1fr; height:auto; } aside { display:none; } .dash, .grid2 { grid-template-columns:1fr; } .kpis, .row4 { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">⚡</div><div><b>EnergoPrognoz</b><small>Iste'mol monitoringi</small></div></div>
+    <nav class="menu" id="menu">
+      <a data-p="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>Boshqaruv paneli</a>
+      <a data-p="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 000 12.8M18.4 5.6a9 9 0 010 12.8M8.5 8.5a5 5 0 000 7M15.5 8.5a5 5 0 010 7"/></svg>Jonli prognoz <span class="live">LIVE</span></a>
+      <a data-p="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-6 4 4 8-9"/><path d="M14 6h6v6"/></svg>Prognoz tarixi</a>
+      <a data-p="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Cho'qqi monitoringi</a>
+      <a data-p="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Modellar</a>
+      <a data-p="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Ma'lumotlar</a>
+    </nav>
+    <div class="status"><span class="dot"></span>Tizim ishlamoqda<br>Test davri: 2010-yil</div>
+  </aside>
+  <main>
+    <div class="top"><div><h1 id="title"></h1><p id="subtitle"></p></div><span class="chip" id="chip">Yuklanmoqda...</span></div>
+
+    <section class="page" id="p0">
+      <div class="dash">
+        <div class="kpis" id="kpis"></div>
+        <div class="card">
+          <div class="head"><div><h3>Iste'mol va prognoz</h3><p class="sub" id="dSub">Grafik ustiga olib boring — soatlik qiymatlar chiqadi</p></div>
+            <div class="ctrl"><button class="nav" id="dPrev" title="Oldingi hafta">◀</button><input type="date" id="dDate" value="2010-02-01" min="2010-01-01" max="2010-11-18"><button class="nav" id="dNext" title="Keyingi hafta">▶</button>
+              <div class="seg" id="dSeg"><button data-h="1">1 soat</button><button data-h="24" class="on">1 kun</button><button data-h="168">1 hafta</button></div></div></div>
+          <div class="chart" id="cMain"></div>
+          <div class="legend"><span><i style="background:#e7eef7"></i>Haqiqiy</span><span><i style="background:#3a86ff"></i>Prognoz</span><span><i style="background:#ff4d6d"></i>Cho'qqi chegarasi</span><span><i style="background:#ffb703;height:8px;width:8px;border-radius:50%"></i>Ogohlantirish</span></div>
+        </div>
+        <div class="card">
+          <h3>⚠ Shu haftadagi ogohlantirishlar</h3><p class="sub">24 soat oldin berilgan · bosing — monitoringda ochiladi</p>
+          <div class="mini" id="dMini"></div>
+          <div class="alist" id="dAlarms"></div>
+        </div>
+        <div class="card"><h3>Model bazaviy usuldan qanchalik aniq?</h3><p class="sub">O'rtacha xato (MAE, kW) · past — yaxshi · ustiga olib boring</p><div class="chart" id="cCompare"></div></div>
+        <div class="card"><h3>Sutkalik profil</h3><p class="sub">Soatlar bo'yicha o'rtacha quvvat</p><div class="chart" id="cProfile"></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="p1">
+      <div class="full">
+        <div class="help">Sana, gorizont va modellarni tanlang. Grafik ustiga olib boring — har bir soat uchun barcha modellarning qiymati chiqadi.</div>
+        <div class="card">
+          <div class="head"><div><h3>Prognoz va haqiqiy iste'mol</h3><p class="sub" id="fSub"></p></div>
+            <div class="ctrl"><button class="nav" id="fPrev">◀</button><input type="date" id="fDate" value="2010-02-01" min="2010-01-01" max="2010-11-18"><button class="nav" id="fNext">▶</button>
+              <div class="seg" id="fSeg"><button data-h="1">1 soat</button><button data-h="24" class="on">1 kun</button><button data-h="168">1 hafta</button></div>
+              <select id="fDays"><option value="3">3 kun</option><option value="7" selected>7 kun</option><option value="14">14 kun</option></select></div></div>
+          <div class="chart" id="cForecast"></div>
+          <div class="legend" id="fLegend"></div>
+        </div>
+        <div class="row4" id="fStats"></div>
+      </div>
+    </section>
+
+    <section class="page" id="p2">
+      <div class="full">
+        <div class="help">Tizim har bir soat uchun <b>24 soat oldin</b> prognoz beradi. Prognoz ogohlantirish chegarasidan oshsa — signal yoqiladi: <b>qizil nuqta</b> — cho'qqi tasdiqlandi, <b>sariq</b> — yuqori yuklama bo'ldi, lekin cho'qqiga yetmadi.</div>
+        <div class="card">
+          <div class="head"><div><h3>Cho'qqi yuklama monitoringi</h3><p class="sub" id="pSub"></p></div>
+            <div class="ctrl"><button class="nav" id="pPrev">◀</button><input type="date" id="pDate" value="2010-02-06" min="2010-01-02" max="2010-11-20"><button class="nav" id="pNext">▶</button>
+              <select id="pDays"><option value="1">1 kun</option><option value="3" selected>3 kun</option><option value="7">7 kun</option></select></div></div>
+          <div class="chart" id="cPeaks"></div>
+        </div>
+        <div class="row4" id="pKpis"></div>
+      </div>
+    </section>
+
+    <section class="page" id="p3">
+      <div class="grid2">
+        <div class="card"><h3>Modellar xatosi (MAE, kW)</h3><p class="sub">Test davri 2010-yil · ustiga olib boring</p><div class="chart" id="cMae"></div>
+          <div class="legend"><span><i style="background:#00c2e0"></i>1 soat</span><span><i style="background:#3a86ff"></i>1 kun</span><span><i style="background:#ffb703"></i>1 hafta</span></div></div>
+        <div class="card"><h3>Batafsil natijalar</h3><p class="sub">Har gorizontdagi eng yaxshi model sariq rangda</p><div class="alist"><table id="tMetrics"></table></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="p4">
+      <div class="row4" id="dKpis" style="margin-bottom:12px"></div>
+      <div class="grid2">
+        <div class="card"><h3>Oylar bo'yicha o'rtacha iste'mol</h3><p class="sub">kW · qishda isitish, avgustda ta'til</p><div class="chart" id="cMonth"></div></div>
+        <div class="card info"><h3>Ma'lumotlar pasporti</h3><table id="tData" style="margin:6px 0 10px"></table>
+          <p><b>Tozalash:</b> "?" → NaN, soatlikka agregatsiya, 6 soatgacha bo'shliqlar interpolyatsiya, ob-havo va bayramlar qo'shildi, StandardScaler.</p>
+          <p><b>Modellar:</b> Naive, mavsumiy naive, LightGBM, XGBoost, LSTM, GRU · 1 soat / 1 kun / 1 hafta oldinga.</p></div>
+      </div>
+    </section>
+    <section class="page" id="p5">
+      <div class="live-grid">
+        <div class="kpis" id="lKpis"></div>
+        <div class="card">
+          <div class="head"><div><h3>O'tgan 72 soat va keyingi 7 kun prognozi</h3><p class="sub" id="lSub"></p></div></div>
+          <div class="chart" id="cLive"></div>
+          <div class="legend"><span><i style="background:#e7eef7"></i>Haqiqiy (kelgan ma'lumot)</span><span><i style="background:#3a86ff"></i>Keyingi 24 soat</span><span><i style="background:#ffb703"></i>Keyingi 7 kun</span><span><i style="background:#ff4d6d"></i>Cho'qqi chegarasi</span></div>
+        </div>
+        <div class="card side-card">
+          <h3>📥 Yangi ma'lumot qo'shish</h3><p class="sub">Tizim faylni o'zi tozalaydi va prognozni yangilaydi</p>
+          <div class="drop" id="drop"><b>Faylni shu yerga tashlang</b><br><span>yoki bosib tanlang (CSV: UCI formati yoki "vaqt, kW")</span><input type="file" id="file" accept=".csv,.txt" hidden></div>
+          <button class="btn wide" id="demoBtn">▶ Demo: keyingi kun ma'lumotini yuborish</button>
+          <div class="folder">Yoki faylni papkaga tashlang — tizim har 10 soniyada o'zi tekshiradi:<br><code>Kod\data\yangi\</code></div>
+          <div class="state" id="lState"></div>
+          <button class="btn ghost wide" id="resetBtn">↺ Demoni boshidan boshlash</button>
+        </div>
+        <div class="card wide2"><h3>🧹 Avtomatik ishlov jurnali</h3><p class="sub">Har bir yangi fayl qanday tozalangani</p><div class="alist"><table id="tLog"></table></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/static/charts.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

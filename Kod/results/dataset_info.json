@@ -1,0 +1,14 @@
+{
+  "rows_minute": 2075259,
+  "columns": 9,
+  "file_mb": 126.8,
+  "start": "2006-12-16 17:24:00",
+  "end": "2010-11-26 21:02:00",
+  "nan_rows": 25979,
+  "nan_share_pct": 1.25,
+  "duplicates": 0,
+  "weather_rows": 34608,
+  "weather_nan": 0,
+  "mean_kw": 1.092,
+  "max_kw": 11.122
+}

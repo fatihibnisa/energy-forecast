@@ -1,0 +1,10 @@
+{
+  "model": "LightGBM",
+  "peak_kw": 2.442,
+  "alarm_kw": 1.84,
+  "peaks_in_test": 404,
+  "alarms": 521,
+  "precision": 0.326,
+  "recall": 0.421,
+  "f1": 0.368
+}

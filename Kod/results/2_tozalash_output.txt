@@ -1,0 +1,4 @@
+﻿Daqiqalik qatorlar: 2075259  NaN: 25979
+Soatlik qatorlar: 34589, NaN soatlar: 432 -> interpolyatsiyadan keyin 384
+Jadval: (32164, 57)  train: 21496  validation: 4221  test: 6447
+Cho'qqi yuklama chegarasi (train, 90-persentil): 2.442 kW

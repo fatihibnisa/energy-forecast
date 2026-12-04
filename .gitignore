@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+.env
+*kalit*
+reja.json
+Kod/results/yaratilgan/
+Kod/results/sinovlar/
+Kod/data/yangi/
+Kod/data/raw/

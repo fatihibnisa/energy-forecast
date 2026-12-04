@@ -1,0 +1,32 @@
+﻿=== Umumiy ma'lumot ===
+Qatorlar soni (daqiqalik o'lchovlar): 2075259
+Ustunlar soni: 9
+Fayl hajmi: 126.8 MB
+Davr: 16/12/2006 - 26/11/2010
+
+=== NaN (bo'sh) qiymatlar ===
+'?' bilan yozilgan qatorlar: 25979
+Global_active_power      25979
+Global_reactive_power    25979
+Voltage                  25979
+Global_intensity         25979
+Sub_metering_1           25979
+Sub_metering_2           25979
+Sub_metering_3           25979
+NaN ulushi: 1.25%
+Takrorlangan vaqt belgilari: 0
+
+=== Asosiy ustun: Global_active_power (kW) ===
+count    2049280.000
+mean           1.092
+std            1.057
+min            0.076
+25%            0.308
+50%            0.602
+75%            1.528
+max           11.122
+
+=== Ob-havo (soatlik) ===
+Qatorlar: 34608  NaN: 0
+
+Grafiklar saqlandi: Visual\Rasmlar\1_Dataset
