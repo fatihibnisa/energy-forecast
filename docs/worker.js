@@ -9,7 +9,7 @@ const ready = (async () => {
   py = await loadPyodide({ indexURL: CDN });
   say('Kutubxonalar yuklanmoqda…');
   await py.loadPackage(['numpy', 'pandas', 'scipy', 'scikit-learn', 'lightgbm', 'joblib', 'fastapi', 'micropip']);
-  const pip = ['holidays'];
+  const pip = ['holidays==0.109'];
   if (pip.length) await py.pyimport('micropip').install(pip);
   say('Model va ma\'lumotlar yuklanmoqda…');
   const zip = await (await fetch('app.zip')).arrayBuffer();
